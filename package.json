@@ -1,0 +1,33 @@
+{
+  "name": "com.jeomseon.unity.asset-usage",
+  "version": "0.1.0",
+  "displayName": "Jeomseon Unity Asset Usage",
+  "description": "Read-only editor queries for asset dependencies and usages, with an optional MCP for Unity tool.",
+  "unity": "6000.6",
+  "unityRelease": "0f1",
+  "dependencies": {},
+  "author": {
+    "name": "jeomseon0516",
+    "url": "https://github.com/jeomseon0516"
+  },
+  "keywords": [
+    "jeomseon",
+    "unity",
+    "editor",
+    "asset-usage",
+    "references",
+    "mcp"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeomseon0516/Unity.AssetUsage.git"
+  },
+  "samples": [
+    {
+      "displayName": "Debug Tool",
+      "description": "선택한 에셋의 정방향 의존과 역방향 사용처를 Console에 출력하는 Editor 디버깅 메뉴입니다.",
+      "path": "Samples~/DebugTool"
+    }
+  ]
+}

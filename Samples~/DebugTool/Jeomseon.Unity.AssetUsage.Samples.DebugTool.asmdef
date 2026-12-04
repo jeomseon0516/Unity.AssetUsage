@@ -1,0 +1,10 @@
+{
+  "name": "Jeomseon.Unity.AssetUsage.Samples.DebugTool",
+  "rootNamespace": "Jeomseon.Samples.AssetUsage",
+  "references": [
+    "Jeomseon.Unity.AssetUsage.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
