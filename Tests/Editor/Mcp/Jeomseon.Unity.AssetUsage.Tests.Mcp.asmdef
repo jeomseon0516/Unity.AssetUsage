@@ -1,0 +1,32 @@
+{
+  "name": "Jeomseon.Unity.AssetUsage.Tests.Mcp",
+  "rootNamespace": "Jeomseon.Unity.AssetUsage.Tests.Mcp",
+  "references": [
+    "Jeomseon.Unity.AssetUsage.Editor",
+    "Jeomseon.Unity.AssetUsage.Editor.Mcp",
+    "Jeomseon.Unity.AssetUsage.Tests",
+    "MCPForUnity.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll",
+    "nunit.framework.dll"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "JEOMSEON_UNITY_MCP"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.coplaydev.unity-mcp",
+      "expression": "[10.3.0,11.0.0)",
+      "define": "JEOMSEON_UNITY_MCP"
+    }
+  ]
+}

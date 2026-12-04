@@ -1,0 +1,14 @@
+{
+  "name": "Jeomseon.Unity.AssetUsage.Tests",
+  "rootNamespace": "Jeomseon.Unity.AssetUsage.Tests",
+  "references": [
+    "Jeomseon.Unity.AssetUsage.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
