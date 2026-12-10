@@ -5,7 +5,7 @@
 - [x] 읽기 전용 C# 질의 API와 메모리 색인(변경 항목만 재계산)
 - [x] MCP for Unity `find_asset_references` 어댑터(선택적 의존, `[10.3.0,11.0.0)`)
 - [x] `unknownSources`, `text-guid` 대조, Debug Tool Sample
-- [ ] Unity 6000.6.0f1 컴파일과 EditMode 테스트(MCP for Unity 설치·미설치 프로젝트 모두)
+- [x] Unity 6000.6.0f1 컴파일과 EditMode 테스트(MCP for Unity 설치·미설치 프로젝트 모두)
 - [ ] 통합 fixture로 정확도·cold/warm 시간 실측
 
 ## 0.2 후보
