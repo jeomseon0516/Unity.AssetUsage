@@ -58,6 +58,23 @@ namespace Jeomseon.Unity.AssetUsage.Tests.Fixtures
             AssetDatabase.SaveAssets();
         }
 
+        public void Delete(Object asset)
+        {
+            AssetDatabase.DeleteAsset(GetPath(asset));
+        }
+
+        public string Move(Object asset, string relativePath)
+        {
+            var destination = PathOf(relativePath + Path.GetExtension(GetPath(asset)));
+            var error = AssetDatabase.MoveAsset(GetPath(asset), destination);
+            if (!string.IsNullOrEmpty(error))
+            {
+                throw new InvalidOperationException(error);
+            }
+
+            return destination;
+        }
+
         public GameObject CreatePrefab(string relativePath, Object reference)
         {
             var gameObject = new GameObject(Path.GetFileName(relativePath));

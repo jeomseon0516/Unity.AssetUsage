@@ -270,6 +270,39 @@ namespace Jeomseon.Unity.AssetUsage.Tests
         }
 
         [Test]
+        public void Index_DeletedAsset_IsRemovedFromCachedCount()
+        {
+            var target = _fixture.CreateNode("Target");
+            var referrer = _fixture.CreateNode("Referrer", target);
+
+            var before = FindReverse(Path(target), 1);
+            Assert.That(before.Reverse.ReferencedBy.Select(entry => entry.Path), Does.Contain(Path(referrer)));
+
+            _fixture.Delete(referrer);
+            var after = FindReverse(Path(target), 1);
+
+            Assert.That(after.Reverse.ReferencedBy, Is.Empty);
+            Assert.That(after.Index.AssetCount, Is.EqualTo(before.Index.AssetCount - 1));
+        }
+
+        [Test]
+        public void Index_MovedAsset_ReusesGuidAndRefreshesItsPath()
+        {
+            var target = _fixture.CreateNode("Target");
+            var referrer = _fixture.CreateNode("Referrer", target);
+            var guid = AssetDatabase.AssetPathToGUID(Path(referrer));
+
+            var before = FindReverse(Path(target), 1);
+            var movedPath = _fixture.Move(referrer, "MovedReferrer");
+            var after = FindReverse(Path(target), 1);
+
+            Assert.That(AssetDatabase.AssetPathToGUID(movedPath), Is.EqualTo(guid));
+            Assert.That(after.Reverse.ReferencedBy.Select(entry => entry.Path), Is.EqualTo(new[] { movedPath }));
+            Assert.That(after.Index.AssetCount, Is.EqualTo(before.Index.AssetCount));
+            Assert.That(after.Index.DirtyEntriesRefreshed, Is.GreaterThanOrEqualTo(1));
+        }
+
+        [Test]
         public void RebuildIndex_StartsFromCold()
         {
             var c = _fixture.CreateNode("C");

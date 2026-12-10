@@ -52,6 +52,11 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Index
             }
 
             _assetPaths = null;
+            if (deletedCount > 0)
+            {
+                PruneMissingEntries();
+            }
+
             MarkDirty(importedAssets);
             MarkDirty(movedAssets);
         }
@@ -149,6 +154,26 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Index
                 {
                     _dirtyGuids.Add(guid);
                 }
+            }
+        }
+
+        private void PruneMissingEntries()
+        {
+            var missingGuids = new List<string>();
+            foreach (var guid in _forwardByGuid.Keys)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.IsNullOrEmpty(path) ||
+                    AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets) != guid)
+                {
+                    missingGuids.Add(guid);
+                }
+            }
+
+            foreach (var guid in missingGuids)
+            {
+                _forwardByGuid.Remove(guid);
+                _dirtyGuids.Remove(guid);
             }
         }
 
