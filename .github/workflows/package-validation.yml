@@ -1,0 +1,37 @@
+name: Package Validation
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package
+        run: |
+          jq empty package.json
+          test "$(jq -r '.name' package.json)" = "com.jeomseon.unity.asset-usage"
+          test "$(jq -r '.dependencies | length' package.json)" = "0"
+          test -f README.md
+          test -f README.en.md
+          test -f CHANGELOG.md
+          test -f LICENSE.md
+          for file in $(find . -name '*.asmdef' -not -path './.git/*'); do jq empty "$file"; done
+      - name: Reject write APIs in read-only code
+        run: |
+          pattern='AssetDatabase\.(Refresh|ImportAsset|SaveAssets|SaveAssetIfDirty|CreateAsset|DeleteAsset|MoveAsset|CopyAsset|RenameAsset|ForceReserializeAssets|StartAssetEditing)|EditorUtility\.SetDirty|File\.(Write|Delete|Move|Copy|Create|Append)|PlayerSettings\.[A-Za-z]+\s*=|EditorBuildSettings\.scenes\s*='
+          if grep -rEn "$pattern" Editor 'Samples~'; then
+            echo "Write APIs are not allowed outside Tests/." >&2
+            exit 1
+          fi
+      - name: Validate release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "$(jq -r '.version' package.json)" = "${GITHUB_REF_NAME#v}"
