@@ -75,12 +75,39 @@ namespace Jeomseon.Unity.AssetUsage.Tests.Fixtures
             return destination;
         }
 
-        public GameObject CreatePrefab(string relativePath, Object reference)
+        /// <summary>
+        /// 같은 경로를 유지한 채 <c>.meta</c>의 GUID만 새 값으로 바꾸고 다시 import합니다.
+        /// 버전 관리 갱신 등으로 에셋이 같은 경로에서 교체되는 경우를 재현합니다.
+        /// </summary>
+        public string ReplaceGuid(string assetPath)
+        {
+            var oldGuid = AssetDatabase.AssetPathToGUID(assetPath);
+            var newGuid = GUID.Generate().ToString();
+            var metaPath = Path.GetFullPath(assetPath + ".meta");
+            var meta = File.ReadAllText(metaPath);
+            File.WriteAllText(metaPath, meta.Replace("guid: " + oldGuid, "guid: " + newGuid));
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+            return newGuid;
+        }
+
+        public Material CreateMaterial(string relativePath)
+        {
+            var material = new Material(Shader.Find("Hidden/InternalErrorShader"));
+            AssetDatabase.CreateAsset(material, PathOf(relativePath + ".mat"));
+            AssetDatabase.SaveAssets();
+            return material;
+        }
+
+        /// <summary>
+        /// <paramref name="material"/>을 참조하는 Prefab을 만듭니다. Editor 어셈블리의 MonoBehaviour는
+        /// GameObject에 붙일 수 없으므로 Unity 기본 컴포넌트(MeshRenderer)로 참조를 직렬화합니다.
+        /// </summary>
+        public GameObject CreatePrefab(string relativePath, Material material)
         {
             var gameObject = new GameObject(Path.GetFileName(relativePath));
             try
             {
-                gameObject.AddComponent<AssetUsageTestHolder>().Reference = reference;
+                gameObject.AddComponent<MeshRenderer>().sharedMaterial = material;
                 return PrefabUtility.SaveAsPrefabAsset(gameObject, PathOf(relativePath + ".prefab"));
             }
             finally

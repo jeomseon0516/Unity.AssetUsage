@@ -86,6 +86,35 @@ namespace Jeomseon.Unity.AssetUsage.Tests.Mcp
         }
 
         [Test]
+        public void HandleCommand_MalformedScopesJson_ReturnsInvalidParameter()
+        {
+            var c = _fixture.CreateNode("C");
+
+            var error = AsError(FindAssetReferencesTool.HandleCommand(new JObject
+            {
+                ["target"] = AssetUsageTestFixture.GetPath(c),
+                ["scopes"] = "[Assets"
+            }));
+
+            Assert.That(error.Code, Is.EqualTo(AssetUsageErrorCode.InvalidParameter));
+        }
+
+        [TestCase("limit")]
+        [TestCase("reverseDepth")]
+        public void HandleCommand_IntegerOutOfIntRange_ReturnsInvalidParameter(string name)
+        {
+            var c = _fixture.CreateNode("C");
+
+            var error = AsError(FindAssetReferencesTool.HandleCommand(new JObject
+            {
+                ["target"] = AssetUsageTestFixture.GetPath(c),
+                [name] = 3000000000L
+            }));
+
+            Assert.That(error.Code, Is.EqualTo(AssetUsageErrorCode.InvalidParameter));
+        }
+
+        [Test]
         public void HandleCommand_InvalidScope_ReturnsInvalidScope()
         {
             var c = _fixture.CreateNode("C");

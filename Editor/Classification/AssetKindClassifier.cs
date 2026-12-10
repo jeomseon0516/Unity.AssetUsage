@@ -1,7 +1,6 @@
 using System;
 using System.IO;
-using UnityEditor;
-using UnityEngine;
+using Jeomseon.Unity.AssetUsage.Editor.Index;
 
 namespace Jeomseon.Unity.AssetUsage.Editor.Classification
 {
@@ -21,7 +20,7 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Classification
         internal const string ProjectSettings = "project-settings";
         internal const string Other = "other";
 
-        internal static string Classify(string path, Type mainType)
+        internal static string Classify(string path, string guid, Type mainType)
         {
             if (path.StartsWith("ProjectSettings/", StringComparison.Ordinal))
             {
@@ -33,7 +32,7 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Classification
                 case ".unity":
                     return Scene;
                 case ".prefab":
-                    return IsPrefabVariant(path) ? PrefabVariant : Prefab;
+                    return AssetReferenceIndex.Shared.IsPrefabVariant(guid, path) ? PrefabVariant : Prefab;
                 case ".mat":
                     return Material;
                 case ".controller":
@@ -51,12 +50,6 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Classification
             }
 
             return Other;
-        }
-
-        private static bool IsPrefabVariant(string path)
-        {
-            var asset = AssetDatabase.LoadMainAssetAtPath(path);
-            return asset != null && PrefabUtility.GetPrefabAssetType(asset) == PrefabAssetType.Variant;
         }
     }
 }

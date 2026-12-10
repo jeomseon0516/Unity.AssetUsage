@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using MCPForUnity.Editor.Helpers;
 using MCPForUnity.Editor.Tools;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -140,7 +142,17 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Mcp
                     var text = token.Value<string>().Trim();
                     if (text.StartsWith("[", StringComparison.Ordinal))
                     {
-                        return ParseScopes(JArray.Parse(text));
+                        JArray parsed;
+                        try
+                        {
+                            parsed = JArray.Parse(text);
+                        }
+                        catch (JsonException)
+                        {
+                            throw InvalidParameter("scopes must be an array of strings.");
+                        }
+
+                        return ParseScopes(parsed);
                     }
 
                     foreach (var part in text.Split(','))
@@ -317,12 +329,8 @@ namespace Jeomseon.Unity.AssetUsage.Editor.Mcp
                 return defaultValue;
             }
 
-            if (token.Type == JTokenType.Integer)
-            {
-                return token.Value<int>();
-            }
-
-            return int.TryParse(token.ToString(), out var value)
+            // 정수 토큰도 문자열로 해석해 int 범위를 벗어난 값을 OverflowException 대신 파라미터 오류로 돌려줍니다.
+            return int.TryParse(token.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
                 ? value
                 : throw InvalidParameter($"{name} must be an integer.");
         }

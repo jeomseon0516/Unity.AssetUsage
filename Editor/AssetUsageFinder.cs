@@ -50,6 +50,7 @@ namespace Jeomseon.Unity.AssetUsage.Editor
                 index.Clear();
             }
 
+            index.PruneIfRequested();
             var wasEmpty = index.Count == 0;
             var stats = new AssetIndexStats();
             AssetUsageForward forward = null;
@@ -181,7 +182,9 @@ namespace Jeomseon.Unity.AssetUsage.Editor
                 throw TargetNotFound(target);
             }
 
-            return (path, guid);
+            // 대소문자만 다른 경로도 조회될 수 있으므로, 이후 Ordinal 비교가 맞도록 정식 경로로 바꿉니다.
+            var canonicalPath = AssetDatabase.GUIDToAssetPath(guid);
+            return (string.IsNullOrEmpty(canonicalPath) ? path : canonicalPath, guid);
         }
 
         private static AssetUsageForward BuildForward(
@@ -333,7 +336,7 @@ namespace Jeomseon.Unity.AssetUsage.Editor
         private static AssetUsageEntry CreateEntry(string path, string guid, int distance)
         {
             var mainType = AssetDatabase.GetMainAssetTypeAtPath(path);
-            return new AssetUsageEntry(path, guid, mainType?.FullName, AssetKindClassifier.Classify(path, mainType), distance);
+            return new AssetUsageEntry(path, guid, mainType?.FullName, AssetKindClassifier.Classify(path, guid, mainType), distance);
         }
 
         private static string GetExistingPath(string guid)

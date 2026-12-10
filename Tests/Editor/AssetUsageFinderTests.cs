@@ -98,7 +98,7 @@ namespace Jeomseon.Unity.AssetUsage.Tests
         [Test]
         public void Reverse_PrefabSceneAndVariant_AreListedWithKinds()
         {
-            var c = _fixture.CreateNode("C");
+            var c = _fixture.CreateMaterial("C");
             var prefab = _fixture.CreatePrefab("Prefab_A", c);
             var variant = _fixture.CreatePrefabVariant("Prefab_A_Variant", prefab);
             var scenePath = _fixture.CreateSceneWithPrefab("Scene_A", prefab);
@@ -113,6 +113,20 @@ namespace Jeomseon.Unity.AssetUsage.Tests
             Assert.That(referrers.Select(entry => entry.Path), Does.Contain(scenePath));
             Assert.That(referrers.Single(entry => entry.Path == Path(variant)).Kind, Is.EqualTo("prefab-variant"));
             Assert.That(referrers.Single(entry => entry.Path == scenePath).Kind, Is.EqualTo("scene"));
+        }
+
+        [Test]
+        public void Reverse_RepeatedQuery_KeepsCachedPrefabKinds()
+        {
+            var prefab = _fixture.CreatePrefab("Prefab_A", _fixture.CreateMaterial("C"));
+            var variant = _fixture.CreatePrefabVariant("Prefab_A_Variant", prefab);
+
+            var first = FindReverse(Path(prefab), 1);
+            var second = FindReverse(Path(prefab), 1);
+
+            Assert.That(first.Reverse.ReferencedBy.Single(entry => entry.Path == Path(variant)).Kind, Is.EqualTo("prefab-variant"));
+            Assert.That(second.Reverse.ReferencedBy.Single(entry => entry.Path == Path(variant)).Kind, Is.EqualTo("prefab-variant"));
+            Assert.That(second.Target.Kind, Is.EqualTo("prefab"));
         }
 
         [Test]
@@ -191,6 +205,19 @@ namespace Jeomseon.Unity.AssetUsage.Tests
             Assert.That(byGuid.Target.Guid, Is.EqualTo(guid));
             Assert.That(byPath.Target.Guid, Is.EqualTo(guid));
             Assert.That(byPath.TargetIsInPackage, Is.False);
+        }
+
+        [Test]
+        public void Target_CaseVariantPath_ReturnsCanonicalPath()
+        {
+            var c = _fixture.CreateNode("CaseTarget");
+            var canonical = Path(c);
+            var variant = canonical.Substring(0, canonical.Length - "CaseTarget.asset".Length) + "casetarget.ASSET";
+
+            var result = AssetUsageFinder.Find(new AssetUsageQuery(variant) { Direction = AssetUsageDirection.Forward });
+
+            Assert.That(result.Target.Path, Is.EqualTo(canonical));
+            Assert.That(result.Target.Guid, Is.EqualTo(AssetDatabase.AssetPathToGUID(canonical)));
         }
 
         [Test]
@@ -303,6 +330,24 @@ namespace Jeomseon.Unity.AssetUsage.Tests
         }
 
         [Test]
+        public void Index_SamePathGuidReplacement_DropsOrphanedEntry()
+        {
+            var target = _fixture.CreateNode("Target");
+            var referrer = _fixture.CreateNode("Referrer", target);
+            var referrerPath = Path(referrer);
+            var oldGuid = AssetDatabase.AssetPathToGUID(referrerPath);
+
+            var before = FindReverse(Path(target), 1);
+            var newGuid = _fixture.ReplaceGuid(referrerPath);
+            var after = FindReverse(Path(target), 1);
+
+            Assert.That(AssetDatabase.AssetPathToGUID(referrerPath), Is.EqualTo(newGuid));
+            Assert.That(newGuid, Is.Not.EqualTo(oldGuid));
+            Assert.That(after.Reverse.ReferencedBy.Select(entry => entry.Guid), Is.EqualTo(new[] { newGuid }));
+            Assert.That(after.Index.AssetCount, Is.EqualTo(before.Index.AssetCount));
+        }
+
+        [Test]
         public void RebuildIndex_StartsFromCold()
         {
             var c = _fixture.CreateNode("C");
@@ -386,7 +431,7 @@ namespace Jeomseon.Unity.AssetUsage.Tests
         {
             var c = _fixture.CreateNode("C");
             var b = _fixture.CreateNode("B", c);
-            _fixture.CreatePrefab("Prefab_A", b);
+            _fixture.CreatePrefab("Prefab_A", _fixture.CreateMaterial("M"));
             var before = _fixture.HashFiles();
 
             AssetUsageFinder.Find(new AssetUsageQuery(Path(c))
